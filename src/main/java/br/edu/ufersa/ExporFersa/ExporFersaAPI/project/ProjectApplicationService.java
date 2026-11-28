@@ -220,6 +220,12 @@ class ProjectApplicationService {
             );
         }
 
+        for (var image : project.getImages()) {
+            if (fileService.existsImage(image.imageURL())) {
+                fileService.deleteImage(image.imageURL());
+            }
+        }
+
         project.ensureCanDelete();
 
         repository.delete(project);

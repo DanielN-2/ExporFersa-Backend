@@ -130,6 +130,13 @@ class EventApplicationService {
     void DeleteEvent(Long id) {
         Event event = service.ValidateEvent(repository.findById(id));
         service.ValidateDeleteEvent(event);
+
+        for (var image : event.getImages()) {
+            if (fileService.existsImage(image.imageURL())) {
+                fileService.deleteImage(image.imageURL());
+            }
+        }
+
         repository.delete(event);
     }
 
