@@ -33,12 +33,6 @@ public interface AuthMapper {
     }
 
     default UserResponseDTO toResponseDTO(Auth auth) {
-        return new UserResponseDTO(
-            auth.getId(),
-            auth.getUsername(),
-            auth.getEmail(),
-            auth.getRole(),
-            auth.getImageURL()
-        );
+        return new UserResponseDTO(auth);
     }
 }

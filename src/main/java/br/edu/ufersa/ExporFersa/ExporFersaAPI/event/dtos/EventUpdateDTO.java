@@ -14,5 +14,6 @@ public record EventUpdateDTO(
 
     EventCategory category,
     OperatingDate dates,
-    OpeningHours hours
+    OpeningHours hours,
+    String place
 ) {}

@@ -104,6 +104,10 @@ class EventApplicationService {
 
     @Transactional 
     List<EventResponseDTO> GetEventsByStatus(String status, Auth user) {
+        if (status == null) {
+            return GetEventsByCategories(null, user);
+        }
+
         EventStatus statusType = service.ValidateStatus(status);
 
         List<Event> events = switch (statusType) {
@@ -114,6 +118,12 @@ class EventApplicationService {
 
         service.ValidateAcessListOfEvents(events, user);
         return mapper.toListResponseDTOs(events);
+    }
+
+    @Transactional
+    EventResponseStatsDTO GetEventCount() {
+        List<Event> events = repository.findAll();
+        return new EventResponseStatsDTO(events.size());
     }
 
     @Transactional 

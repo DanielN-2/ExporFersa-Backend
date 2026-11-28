@@ -33,6 +33,9 @@ public class Event extends AuditableEntity {
     @Embedded 
     private OpeningHours openingHours;
 
+    @Column(nullable = false) 
+    private String place;
+
     @ElementCollection
     @CollectionTable(name = "tb_event_images", joinColumns = @JoinColumn(name="event_id"))
     @Size(max = 10, message = "Um evento só pode ter no máximo 10 imagens.") 
@@ -41,11 +44,12 @@ public class Event extends AuditableEntity {
 
     protected Event(){}
 
-    public Event(String name, EventCategory category, OperatingDate dates, OpeningHours hours) {
+    public Event(String name, EventCategory category, OperatingDate dates, OpeningHours hours, String place) {
         this.name = name;
         this.category = category;
         this.operatingDate = dates;
         this.openingHours = hours;
+        this.place = place;
     }
     public Event(Long id) {
         this.id = id;
@@ -56,6 +60,7 @@ public class Event extends AuditableEntity {
         EventCategory category,
         OperatingDate dates,
         OpeningHours hours,
+        String place,
         List<ImageData> images
     ) {
         this.id = id;
@@ -63,6 +68,7 @@ public class Event extends AuditableEntity {
         this.category = category;
         this.operatingDate = dates;
         this.openingHours = hours;
+        this.place = place;
         this.images= images;
     }
 
@@ -71,6 +77,7 @@ public class Event extends AuditableEntity {
     public EventCategory getCategory() { return this.category; }
     public OperatingDate getOperatingDates() { return this.operatingDate; }
     public OpeningHours getOpeningHours() { return this.openingHours; }
+    public String getPlace() { return this.place; }
     public List<ImageData> getImages() { return this.images; }
 
     public void addImageData(ImageData imageData) { 
@@ -82,7 +89,7 @@ public class Event extends AuditableEntity {
     }
 
     public Event getCopy() {
-        return new Event(id, name, category, operatingDate, openingHours, images);
+        return new Event(id, name, category, operatingDate, openingHours, place, images);
     }
      
     @Override

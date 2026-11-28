@@ -111,6 +111,13 @@ public class EventController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/stats")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<EventResponseStatsDTO> RetriveEventCount() {
+        EventResponseStatsDTO response = appService.GetEventCount();
+        return ResponseEntity.ok(response);
+    }
+
     @DeleteMapping("/{eventId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> DeleteEvent(@PathVariable Long eventId) {

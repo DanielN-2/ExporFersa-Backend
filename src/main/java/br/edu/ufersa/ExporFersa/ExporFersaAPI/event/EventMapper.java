@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 public interface EventMapper {
 
     default Event toEntity(EventCreateDTO dto) {
-        return new Event(dto.name(), dto.category(), dto.dates(), dto.hours());
+        return new Event(dto.name(), dto.category(), dto.dates(), dto.hours(), dto.place());
     }
     
     @Mapping(target = "dates", source = "operatingDates")
