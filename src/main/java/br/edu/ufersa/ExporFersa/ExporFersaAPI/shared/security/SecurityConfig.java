@@ -1,6 +1,7 @@
 package br.edu.ufersa.ExporFersa.ExporFersaAPI.shared.security;
 
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -44,6 +45,7 @@ public class SecurityConfig {
                 req.requestMatchers(HttpMethod.POST, "/api/v1/user/login").permitAll();
                 req.requestMatchers(HttpMethod.POST, "/api/v1/user").permitAll();
                 req.requestMatchers(HttpMethod.GET,"/api/v1/projects").permitAll();
+                req.requestMatchers(HttpMethod.GET, "/api/v1/projects/mine").authenticated();
                 req.requestMatchers(HttpMethod.GET, "/api/v1/projects/{projectId}").permitAll();
                 req.requestMatchers(HttpMethod.GET, "/api/v1/projects/{projectId}/comments").permitAll();
                 req.requestMatchers(HttpMethod.GET, "/api/v1/events/{eventId}/projects").permitAll();
@@ -54,7 +56,15 @@ public class SecurityConfig {
             })
             .addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class).build();
     }
+    @Bean
+    public FilterRegistrationBean<SecurityFilter> securityFilterRegistration() {
+        FilterRegistrationBean<SecurityFilter> registration =
+                new FilterRegistrationBean<>(securityFilter);
 
+        registration.setEnabled(false);
+
+        return registration;
+    }
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
         return configuration.getAuthenticationManager();

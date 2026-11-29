@@ -6,6 +6,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -28,25 +29,30 @@ public class SecurityFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String token = recoverToken(request);
 
-        if(token != null) {
+        if (token != null &&
+                SecurityContextHolder.getContext().getAuthentication() == null) {
+
             String subject = tokenService.validateToken(token);
 
-            if (subject == null) {
-                SecurityContextHolder.clearContext();
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
-                return;
+            if (subject != null) {
+                UserDetails user =
+                        userDetailsService.loadUserByUsername(subject);
+
+                var authentication =
+                        new UsernamePasswordAuthenticationToken(
+                                user,
+                                null,
+                                user.getAuthorities()
+                        );
+
+                SecurityContext context =
+                        SecurityContextHolder.createEmptyContext();
+
+                context.setAuthentication(authentication);
+                SecurityContextHolder.setContext(context);
             }
-
-            UserDetails user = userDetailsService.loadUserByUsername(subject);
-
-            var authentication = new UsernamePasswordAuthenticationToken(
-                    user,
-                    null,
-                    user.getAuthorities()
-            );
-
-            SecurityContextHolder.getContext().setAuthentication(authentication);
         }
+
         filterChain.doFilter(request, response);
     }
 
@@ -55,6 +61,7 @@ public class SecurityFilter extends OncePerRequestFilter {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return null;
         }
-        return authHeader.substring(7);
+        String token = authHeader.substring(7).trim();
+        return token.isEmpty() ? null : token;
     }
 }
