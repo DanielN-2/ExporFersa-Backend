@@ -43,6 +43,7 @@ public class FileService {
         }
 
         LocalDateTime savedAt = LocalDateTime.now();
+        title = title.replace(" ", "-");
 
         String imageURL = directory + "/" + title + "-" + savedAt.toString().replace(":", "") + extension;
 
