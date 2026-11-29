@@ -7,14 +7,15 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice 
 public class GlobalExceptionHandler {
@@ -22,7 +23,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler()
     public ProblemDetail handleInvalidArgument(MethodArgumentNotValidException ex) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        String detail = ex.getBindingResult().getFieldErrors().stream()
+                .map(this::getFieldErrorMessage)
+                .distinct()
+                .sorted()
+                .collect(Collectors.joining("; "));
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
         problem.setTitle("Argumento inválido");
         problem.setProperty("timestamp", Instant.now());
         return problem;
@@ -52,8 +59,11 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(AccessDeniedException.class)
-    public ProblemDetail handleAccessDenied(AccessDeniedException ex) {
+    @ExceptionHandler({
+            AccessDeniedException.class,
+            org.springframework.security.access.AccessDeniedException.class
+    })
+    public ProblemDetail handleAccessDenied(RuntimeException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
         problem.setTitle("Acesso negado");
         problem.setProperty("timestamp", Instant.now());
@@ -134,5 +144,13 @@ public class GlobalExceptionHandler {
         problem.setProperty("traceId", traceId);
         problem.setProperty("timestamp", Instant.now());
         return problem;
+    }
+
+    private String getFieldErrorMessage(FieldError error) {
+        if (error.isBindingFailure()) {
+            return "Valor inválido para o campo " + error.getField() + ".";
+        }
+
+        return error.getDefaultMessage();
     }
 }

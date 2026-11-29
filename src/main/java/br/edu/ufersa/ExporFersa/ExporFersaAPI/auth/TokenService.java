@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.UUID;
 
 @Service
 public class TokenService {
@@ -18,21 +19,22 @@ public class TokenService {
         Algorithm algorithm = Algorithm.HMAC256(secret);
         return JWT.create()
                     .withIssuer("ExporFersaAPI")
-                    .withSubject(auth.getEmail())
+                    .withSubject(auth.getId().toString())
                     .withClaim("role", auth.getRole().name())
                     .withExpiresAt(Instant.now().plus(15, ChronoUnit.MINUTES))
                     .sign(algorithm);
     }
 
-    public String validateToken(String token) {
+    public UUID validateToken(String token) {
         try {
             Algorithm algorithm = Algorithm.HMAC256(secret);
-            return JWT.require(algorithm)
+            String subject = JWT.require(algorithm)
             .withIssuer("ExporFersaAPI")
             .build()
             .verify(token)
             .getSubject();
-        } catch (JWTVerificationException exception) {
+            return UUID.fromString(subject);
+        } catch (JWTVerificationException | IllegalArgumentException exception) {
             return null;
         }
     }

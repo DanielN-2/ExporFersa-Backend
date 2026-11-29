@@ -51,6 +51,7 @@ public class SecurityConfig {
                 req.requestMatchers(HttpMethod.GET, "/api/v1/events/{eventId}/projects").permitAll();
                 req.requestMatchers(HttpMethod.GET, "/api/v1/events").permitAll();
                 req.requestMatchers(HttpMethod.GET, "/api/v1/events/date").permitAll();
+                req.requestMatchers(HttpMethod.GET, "/api/v1/images/**").permitAll();
                 req.requestMatchers(HttpMethod.GET, "/api/v1/user").hasRole("ADMIN");
                 req.anyRequest().authenticated();
             })

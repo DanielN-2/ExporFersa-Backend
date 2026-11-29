@@ -67,8 +67,10 @@ public class AuthApplicationService {
     }
 
     @Transactional
-    public UserResponseDTO updateUser(UUID id, UserUpdateDTO dto) {
+    public UserResponseDTO updateUser(UUID id, UserUpdateDTO dto, Auth user) {
+        domainService.validationOwner(id, user);
         Auth auth = getAuthOrThrow(id);
+        domainService.validationUpdateUser(id, dto.email(), dto.username());
 
         mapper.updateUserFromDTO(dto, auth);
 
@@ -76,7 +78,8 @@ public class AuthApplicationService {
     }
 
     @Transactional
-    public void deleteUser(UUID id) {
+    public void deleteUser(UUID id, Auth user) {
+        domainService.validationOwner(id, user);
         if (!authRepository.existsById(id)) {
             throw new EntityNotFoundException("Usuário não encontrado.");
         }
@@ -84,7 +87,8 @@ public class AuthApplicationService {
     }
 
     @Transactional
-    public void updatePassword(UUID id, UserPasswordUpdateDTO dto) {
+    public void updatePassword(UUID id, UserPasswordUpdateDTO dto, Auth user) {
+        domainService.validationOwner(id, user);
         Auth auth = getAuthOrThrow(id);
 
         boolean matches = passwordEncoder.matches(dto.oldPassword(), auth.getPassword());
@@ -97,14 +101,15 @@ public class AuthApplicationService {
     }
 
     @Transactional
-    public UserResponseDTO addImage(UUID id, UserAddImageDTO dto) {
+    public UserResponseDTO addImage(UUID id, UserAddImageDTO dto, Auth user) {
+        domainService.validationOwner(id, user);
         Auth auth = getAuthOrThrow(id);
 
         if (auth.getImageURL() != null) {
             fileService.deleteImage(auth.getImageURL());
         }
 
-        ImageData imageData = fileService.saveImage("usuarios", auth.getName(), dto.image());
+        ImageData imageData = fileService.saveImage("usuarios", auth.getId().toString(), dto.image());
         auth.setImageURL(imageData.imageURL());
 
         authRepository.save(auth);
@@ -112,7 +117,8 @@ public class AuthApplicationService {
     }
 
     @Transactional
-    public UserResponseDTO deleteImage(UUID id) {
+    public UserResponseDTO deleteImage(UUID id, Auth user) {
+        domainService.validationOwner(id, user);
         Auth auth = getAuthOrThrow(id);
 
         if (auth.getImageURL() == null) {
