@@ -10,7 +10,7 @@ public record UserPasswordUpdateDTO(
         String oldPassword,
 
         @NotBlank(message = "A nova senha é obrigatória")
-        @Size(min = 8, message = "A nova senha deve ter no mínimo 6 caracteres")
+        @Size(min = 8, message = "A nova senha deve ter no mínimo 8 caracteres")
         @Pattern(regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[^a-zA-Z0-9]).{8,}$", message = "A senha deve conter uma letra maiuscula, uma minuscula, um numero e um simbolo.")
         String newPassword
         

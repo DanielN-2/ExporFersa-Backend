@@ -76,32 +76,47 @@ public class AuthController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UserResponseDTO> atualizarUsuario(@PathVariable UUID id, @RequestBody @Valid UserUpdateDTO usuarioAtualizado) {
-        return ResponseEntity.ok(authApplicationService.updateUser(id, usuarioAtualizado));
+    public ResponseEntity<UserResponseDTO> atualizarUsuario(
+            @PathVariable UUID id,
+            @RequestBody @Valid UserUpdateDTO usuarioAtualizado,
+            @AuthenticationPrincipal Auth user
+    ) {
+        return ResponseEntity.ok(authApplicationService.updateUser(id, usuarioAtualizado, user));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluirUsuario(@PathVariable UUID id) {
-        authApplicationService.deleteUser(id);
+    public ResponseEntity<Void> excluirUsuario(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal Auth user
+    ) {
+        authApplicationService.deleteUser(id, user);
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/password")
-    ResponseEntity<Void> alterarSenha(@PathVariable UUID id, @RequestBody @Valid UserPasswordUpdateDTO dto) {
-        authApplicationService.updatePassword(id, dto);
+    ResponseEntity<Void> alterarSenha(
+            @PathVariable UUID id,
+            @RequestBody @Valid UserPasswordUpdateDTO dto,
+            @AuthenticationPrincipal Auth user
+    ) {
+        authApplicationService.updatePassword(id, dto, user);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/image")
     public ResponseEntity<UserResponseDTO> addImage(
         @PathVariable UUID id, 
-        @ModelAttribute @Valid UserAddImageDTO imageDto
+        @ModelAttribute @Valid UserAddImageDTO imageDto,
+        @AuthenticationPrincipal Auth user
     ) {
-        return ResponseEntity.ok(authApplicationService.addImage(id, imageDto));
+        return ResponseEntity.ok(authApplicationService.addImage(id, imageDto, user));
     }
 
     @DeleteMapping("/{id}/image")
-    public ResponseEntity<UserResponseDTO> deleteImage(@PathVariable UUID id) {
-        return ResponseEntity.ok(authApplicationService.deleteImage(id));
+    public ResponseEntity<UserResponseDTO> deleteImage(
+        @PathVariable UUID id,
+        @AuthenticationPrincipal Auth user
+    ) {
+        return ResponseEntity.ok(authApplicationService.deleteImage(id, user));
     }
 }

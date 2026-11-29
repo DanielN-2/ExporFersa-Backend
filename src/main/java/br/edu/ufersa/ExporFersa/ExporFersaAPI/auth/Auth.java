@@ -129,6 +129,14 @@ public class Auth implements UserDetails {
         return imageURL;
     }
 
+    public void setEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("O e-mail não pode ser vazio.");
+        }
+
+        this.email = email;
+    }
+
     public void setUsername(String username) {
         if (username == null || username.isBlank()) {
             throw new IllegalArgumentException("O username não pode ser vazio.");
