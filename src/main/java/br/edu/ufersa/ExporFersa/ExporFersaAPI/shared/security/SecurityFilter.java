@@ -30,12 +30,22 @@ public class SecurityFilter extends OncePerRequestFilter {
 
         if(token != null) {
             String subject = tokenService.validateToken(token);
-            if(subject != null) {
-                UserDetails user = userDetailsService.loadUserByUsername(subject);
-                var authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
-                SecurityContextHolder.getContext().setAuthentication(authentication);
 
+            if (subject == null) {
+                SecurityContextHolder.clearContext();
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
             }
+
+            UserDetails user = userDetailsService.loadUserByUsername(subject);
+
+            var authentication = new UsernamePasswordAuthenticationToken(
+                    user,
+                    null,
+                    user.getAuthorities()
+            );
+
+            SecurityContextHolder.getContext().setAuthentication(authentication);
         }
         filterChain.doFilter(request, response);
     }
