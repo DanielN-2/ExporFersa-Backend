@@ -175,9 +175,9 @@ class ProjectApplicationService {
             Auth user
     ) {
         Project project = repository.findById(projectId)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "Projeto não encontrado."
-                ));
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Projeto não encontrado.")
+                );
 
         if (!project.getAuth().getId().equals(user.getId())) {
             throw new AccessDeniedException(

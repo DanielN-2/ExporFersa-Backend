@@ -124,6 +124,29 @@ public class Project extends AuditableEntity {
         if (event == null) throw new IllegalArgumentException("O evento é obrigatório.");
         if (auth == null) throw new IllegalArgumentException("O usuário é obrigatório.");
     }
+    public void update(
+            ProjectName projectName,
+            List<Author> authors,
+            VideoURL videoURL,
+            Summary summary,
+            Description description,
+            ProjectCategory category
+    ) {
+        if (projectName != null) this.projectName = projectName;
+        if (authors != null) {
+            if (authors.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "O projeto precisa ter pelo menos um autor."
+                );
+            }
+
+            this.authors = new ArrayList<>(authors);
+        }
+        if (videoURL != null) this.videoURL = videoURL;
+        if (summary != null) this.summary = summary;
+        if (description != null) this.description = description;
+        if (category != null) this.category = category;
+    }
 
     void approve() {
         validateTransition(ProjectStatus.APPROVED);

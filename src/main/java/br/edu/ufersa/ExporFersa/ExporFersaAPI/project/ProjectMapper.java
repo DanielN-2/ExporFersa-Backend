@@ -5,7 +5,9 @@ import br.edu.ufersa.ExporFersa.ExporFersaAPI.event.Event;
 import br.edu.ufersa.ExporFersa.ExporFersaAPI.project.dtos.*;
 import br.edu.ufersa.ExporFersa.ExporFersaAPI.project.records.*;
 import br.edu.ufersa.ExporFersa.ExporFersaAPI.shared.records.ImageData;
-import org.mapstruct.*;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -118,19 +120,20 @@ interface ProjectMapper {
 
     // PATCH
 
-    @BeanMapping(
-            nullValuePropertyMappingStrategy =
-                    NullValuePropertyMappingStrategy.IGNORE
-    )
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "event", ignore = true)
-    @Mapping(target = "auth", ignore = true)
-    @Mapping(target = "status", ignore = true)
-    @Mapping(target = "images", ignore = true)
-    void updateEntityFromDto(
+    default void updateEntityFromDto(
             ProjectPatchDTO dto,
-            @MappingTarget Project entity
-    );
+            @MappingTarget Project project
+    ) {
+        if (dto == null) return;
+        project.update(
+                mapProjectName(dto.projectName()),
+                mapAuthors(dto.authors()),
+                mapVideoURL(dto.videoURL()),
+                mapSummary(dto.summary()),
+                mapDescription(dto.description()),
+                mapProjectCategory(dto.category())
+        );
+    }
     
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "imageURL", ignore = true)
