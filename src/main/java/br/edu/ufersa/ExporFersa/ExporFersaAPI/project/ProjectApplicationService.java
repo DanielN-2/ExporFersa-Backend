@@ -121,23 +121,33 @@ class ProjectApplicationService {
 
     @Transactional(readOnly = true)
     public ProjectResponseDTO getById(long projectId, Auth user) {
-        Project project = repository.findById(projectId).orElseThrow(() -> new EntityNotFoundException("Projeto não encontrado!"));
+        Project project = repository.findById(projectId)
+                .orElseThrow(() -> new EntityNotFoundException("Projeto não encontrado!"));
 
-        if (project.getStatus() != ProjectStatus.APPROVED
-                && (user == null || user.getRole() != AuthRole.ADMIN)) {
+        boolean isAdmin = user != null
+                && user.getRole() == AuthRole.ADMIN;
+
+        boolean isOwner = user != null
+                && project.getAuth().getId().equals(user.getId());
+
+        boolean hasFullAccess = isAdmin
+                || (user != null && user.getRole() == AuthRole.USER);
+
+        // ADMIN e dono podem visualizar independentemente do status.
+        if (project.getStatus() != ProjectStatus.APPROVED && !isAdmin && !isOwner) {
             throw new AccessDeniedException(
                     "Você não possui permissão para visualizar esse projeto."
             );
         }
 
         Event projectEvent = project.getEvent();
-        boolean hasFullAccess = user != null
-                && (user.getRole() == AuthRole.ADMIN
-                || user.getRole() == AuthRole.USER);
-        if(projectEvent.getCategory() != EventCategory.EXTENSAO && !hasFullAccess) {
-            throw new AccessDeniedException("Somente membros da instituição podem visualizar esse projeto.");
-        }
 
+        // Usuários externos só podem visualizar projetos de extensão.
+        if (projectEvent.getCategory() != EventCategory.EXTENSAO && !hasFullAccess) {
+            throw new AccessDeniedException(
+                    "Somente membros da instituição podem visualizar esse projeto."
+            );
+        }
 
         return mapper.toResponse(project);
     }
