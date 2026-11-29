@@ -53,6 +53,7 @@ public class SecurityConfig {
                 req.requestMatchers(HttpMethod.GET, "/api/v1/events/date").permitAll();
                 req.requestMatchers(HttpMethod.GET, "/api/v1/images/**").permitAll();
                 req.requestMatchers(HttpMethod.GET, "/api/v1/user").hasRole("ADMIN");
+                req.requestMatchers(HttpMethod.GET, "/images/**").permitAll();
                 req.anyRequest().authenticated();
             })
             .addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class).build();

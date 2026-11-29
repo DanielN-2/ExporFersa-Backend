@@ -32,5 +32,6 @@ interface  EventRepository extends JpaRepository<Event, Long> {
         WHERE e.operatingDate.endDate < CURRENT_DATE
     """)
     List<Event> findFinishedEvents(Sort sort);
+
 }
 

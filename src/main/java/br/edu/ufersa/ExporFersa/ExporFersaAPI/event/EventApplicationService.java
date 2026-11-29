@@ -9,7 +9,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 
 @Service 
@@ -97,7 +99,14 @@ class EventApplicationService {
 
     @Transactional 
     List<EventResponseDTO> GetEventsByName(String name, Auth auth) {
-        List<Event> events = repository.findByNameContainingIgnoreCase(name, EVENT_ORDER);
+        List<Event> events;
+
+        if (name == null || name.isBlank()) {
+            events = repository.findAll();
+        } else {
+            events = repository.findByNameContainingIgnoreCase(name, EVENT_ORDER);
+        }
+        
         service.ValidateAcessListOfEvents(events, auth);
         return mapper.toListResponseDTOs(events);
     }
@@ -118,6 +127,18 @@ class EventApplicationService {
 
         service.ValidateAcessListOfEvents(events, user);
         return mapper.toListResponseDTOs(events);
+    }
+
+    @Transactional 
+    List<EventResponseDTO> FilterEvents(List<String> categories, String status, String name, Auth auth) {
+        List<EventResponseDTO> events = GetEventsByCategories(categories, auth);
+        List<EventResponseDTO> eventsStatus = GetEventsByStatus(status, auth);
+        List<EventResponseDTO> eventName = GetEventsByName(name, auth);
+
+        Set<Long> statusIds = eventsStatus.stream().map(event -> event.id()).collect(Collectors.toSet());
+        Set<Long> nameIds = eventName.stream().map(event -> event.id()).collect(Collectors.toSet());
+        
+        return events.stream().filter(dto -> statusIds.contains(dto.id()) && nameIds.contains(dto.id())).toList();
     }
 
     @Transactional

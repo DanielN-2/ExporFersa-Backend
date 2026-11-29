@@ -111,6 +111,17 @@ public class EventController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/filter")
+    public ResponseEntity<List<EventResponseDTO>> ListEventsWithFilters(
+        @RequestParam(required = false) List<String> categories,
+        @RequestParam(required = false) String status,
+        @RequestParam(required = false) String name,
+        @AuthenticationPrincipal Auth auth
+    ) {
+        List<EventResponseDTO> response = appService.FilterEvents(categories, status, name, auth);
+        return ResponseEntity.ok(response);
+    }
+
     @GetMapping("/stats")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<EventResponseStatsDTO> RetriveEventCount() {
