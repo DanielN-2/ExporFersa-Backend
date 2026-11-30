@@ -48,9 +48,10 @@ public class SecurityConfig {
                 req.requestMatchers(HttpMethod.GET, "/api/v1/projects/mine").authenticated();
                 req.requestMatchers(HttpMethod.GET, "/api/v1/projects/{projectId}").permitAll();
                 req.requestMatchers(HttpMethod.GET, "/api/v1/projects/{projectId}/comments").permitAll();
-                req.requestMatchers(HttpMethod.GET, "/api/v1/events/{eventId}/projects").permitAll();
                 req.requestMatchers(HttpMethod.GET, "/api/v1/events").permitAll();
                 req.requestMatchers(HttpMethod.GET, "/api/v1/events/date").permitAll();
+                req.requestMatchers(HttpMethod.GET, "/api/v1/events/{eventId}").permitAll();
+                req.requestMatchers(HttpMethod.GET, "/api/v1/events/{eventId}/projects").permitAll();
                 req.requestMatchers(HttpMethod.GET, "/api/v1/images/**").permitAll();
                 req.requestMatchers(HttpMethod.GET, "/api/v1/user").hasRole("ADMIN");
                 req.requestMatchers(HttpMethod.GET, "/images/**").permitAll();
