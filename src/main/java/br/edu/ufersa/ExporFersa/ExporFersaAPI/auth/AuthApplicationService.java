@@ -83,6 +83,11 @@ public class AuthApplicationService {
         if (!authRepository.existsById(id)) {
             throw new EntityNotFoundException("Usuário não encontrado.");
         }
+
+        if (user.getImageURL() == null && fileService.existsImage(user.getImageURL())) {
+            fileService.deleteImage(user.getImageURL());
+        }
+
         authRepository.deleteById(id);
     }
 
