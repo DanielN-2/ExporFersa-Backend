@@ -1,22 +1,21 @@
 package br.edu.ufersa.ExporFersa.ExporFersaAPI.shared.exceptions;
 
-import br.edu.ufersa.ExporFersa.ExporFersaAPI.shared.exceptions.domainExceptions.DataConflictException;
-import br.edu.ufersa.ExporFersa.ExporFersaAPI.shared.exceptions.domainExceptions.EntityNotFoundException;
-import br.edu.ufersa.ExporFersa.ExporFersaAPI.shared.exceptions.domainExceptions.InvalidOperationException;
+import br.edu.ufersa.ExporFersa.ExporFersaAPI.shared.exceptions.domainExceptions.*;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice 
 public class GlobalExceptionHandler {
@@ -24,7 +23,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler()
     public ProblemDetail handleInvalidArgument(MethodArgumentNotValidException ex) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        String detail = ex.getBindingResult().getFieldErrors().stream()
+                .map(this::getFieldErrorMessage)
+                .distinct()
+                .sorted()
+                .collect(Collectors.joining("; "));
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
         problem.setTitle("Argumento inválido");
         problem.setProperty("timestamp", Instant.now());
         return problem;
@@ -54,8 +59,11 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(AccessDeniedException.class)
-    public ProblemDetail handleAccessDenied(AccessDeniedException ex) {
+    @ExceptionHandler({
+            AccessDeniedException.class,
+            org.springframework.security.access.AccessDeniedException.class
+    })
+    public ProblemDetail handleAccessDenied(RuntimeException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
         problem.setTitle("Acesso negado");
         problem.setProperty("timestamp", Instant.now());
@@ -82,6 +90,50 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(CannotCreateDirectoryException.class)
+    public ProblemDetail handleCannotCreateDirectory(Exception ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.INTERNAL_SERVER_ERROR, 
+            "Não foi possível criar o diretório de imagens."
+        );
+        problem.setTitle("Erro no serviço de imagens");
+        problem.setProperty("timestamp", Instant.now());
+        return problem;
+    }
+
+    @ExceptionHandler(CannotSaveImageException.class)
+    public ProblemDetail handleCannotSaveImage(Exception ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.INTERNAL_SERVER_ERROR, 
+            "Não foi possível salvar a imagem."
+        );
+        problem.setTitle("Erro no serviço de imagens");
+        problem.setProperty("timestamp", Instant.now());
+        return problem;
+    }
+
+    @ExceptionHandler(CannotDeleteImageException.class)
+    public ProblemDetail handleCannotDeleteImage(Exception ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.INTERNAL_SERVER_ERROR, 
+            "Não foi possível deletar a imagem."
+        );
+        problem.setTitle("Erro ao deletar a imagem.");
+        problem.setProperty("timestamp", Instant.now());
+        return problem;
+    }
+
+    @ExceptionHandler(ImageNotFoundException.class)
+    public ProblemDetail handleImageNotFound(Exception ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.INTERNAL_SERVER_ERROR, 
+            "Não foi possível achar a imagem."
+        );
+        problem.setTitle("Imagem não encontrada");
+        problem.setProperty("timestamp", Instant.now());
+        return problem;
+    }
+
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpectedErrors(Exception ex) {
         String traceId = UUID.randomUUID().toString();
@@ -92,5 +144,13 @@ public class GlobalExceptionHandler {
         problem.setProperty("traceId", traceId);
         problem.setProperty("timestamp", Instant.now());
         return problem;
+    }
+
+    private String getFieldErrorMessage(FieldError error) {
+        if (error.isBindingFailure()) {
+            return "Valor inválido para o campo " + error.getField() + ".";
+        }
+
+        return error.getDefaultMessage();
     }
 }

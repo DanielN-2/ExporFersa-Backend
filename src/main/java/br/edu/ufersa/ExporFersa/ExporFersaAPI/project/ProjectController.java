@@ -12,11 +12,13 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 @Validated
 @RestController
 @RequestMapping("/api/v1")
 public class ProjectController {
+
     private final ProjectApplicationService service;
 
     ProjectController(ProjectApplicationService service) {
@@ -41,18 +43,20 @@ public class ProjectController {
     @GetMapping("/events/{eventId}/projects")
     public ResponseEntity<List<ProjectResponseDTO>> listByEvent(
             @PathVariable Long eventId,
-            @RequestParam(required = false) ProjectCategoryDTO category
+            @RequestParam(required = false) ProjectCategoryDTO category,
+            @AuthenticationPrincipal Auth user
     ) {
-        return ResponseEntity.ok(service.getProjectsByEvent(category, eventId));
+        return ResponseEntity.ok(service.getProjectsByEvent(category, eventId, user));
     }
 
 
 
     @GetMapping("/projects")
     public ResponseEntity<List<ProjectResponseDTO>> listAll(
-            @RequestParam(required = false) ProjectCategoryDTO category
+            @RequestParam(required = false) ProjectCategoryDTO category,
+            @AuthenticationPrincipal Auth user
     ) {
-        return ResponseEntity.ok(service.getProjects(category));
+        return ResponseEntity.ok(service.getProjects(category, user));
     }
 
     @PreAuthorize("hasRole('USER')")
@@ -62,6 +66,7 @@ public class ProjectController {
     ) {
         return ResponseEntity.ok(service.getMyProjects(user));
     }
+
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin/projects")
     public ResponseEntity<List<ProjectResponseDTO>> listAdminProjects(
@@ -71,10 +76,28 @@ public class ProjectController {
                 service.getAdminProjects(status)
         );
     }
+    @GetMapping("admin/projects/stats")
+    @PreAuthorize("hasRole('ADMIN')")
+    public  ResponseEntity<ProjectStatsDTO> getProjectStats() {
+        return ResponseEntity.ok(service.getProjectStats());
+    }
 
     @GetMapping("/projects/{projectId}")
-    public ResponseEntity<ProjectResponseDTO> findOne(@PathVariable Long projectId) {
-        return ResponseEntity.ok(service.getById(projectId));
+    public ResponseEntity<ProjectResponseDTO> findOne(
+            @PathVariable Long projectId,
+            @AuthenticationPrincipal Auth user
+    ) {
+        return ResponseEntity.ok(service.getById(projectId, user));
+    }
+
+    @PreAuthorize("hasRole('USER')")
+    @PostMapping("/projects/{projectId}/image")
+    public ResponseEntity<ProjectResponseDTO> addImage(
+        @PathVariable Long projectId,
+        @ModelAttribute @Valid ProjectImageCreateDTO dto,
+        @AuthenticationPrincipal Auth user
+    ) {
+        return ResponseEntity.ok(service.addImage(projectId, dto, user));
     }
 
     @PreAuthorize("hasRole('USER')")
@@ -98,7 +121,18 @@ public class ProjectController {
     }
 
     @PreAuthorize("hasRole('USER')")
-    @DeleteMapping("/{projectId}")
+    @PatchMapping("/projects/{projectId}/image/{imageId}")
+    public ResponseEntity<ProjectResponseDTO> updateImage(
+        @PathVariable Long projectId,
+        @PathVariable UUID imageId,
+        @AuthenticationPrincipal Auth user,
+        @RequestBody ProjectImageUpdateDTO dto
+    ) {
+        return ResponseEntity.ok(service.updateImage(projectId, imageId, user, dto));
+    }
+
+    @PreAuthorize("hasRole('USER')")
+    @DeleteMapping("/projects/{projectId}")
     public ResponseEntity<Void> delete(
             @PathVariable Long projectId,
             @AuthenticationPrincipal Auth user
@@ -107,5 +141,13 @@ public class ProjectController {
         return ResponseEntity.noContent().build();
     }
 
-
+    @PreAuthorize("hasRole('USER')")
+    @DeleteMapping("/projects/{projectId}/image/{imageId}")
+    public ResponseEntity<ProjectResponseDTO> deleteImage(
+        @PathVariable Long projectId,
+        @PathVariable UUID imageId,
+        @AuthenticationPrincipal Auth user
+    ) {
+        return ResponseEntity.ok(service.deleteImage(projectId, imageId, user));
+    }
 }

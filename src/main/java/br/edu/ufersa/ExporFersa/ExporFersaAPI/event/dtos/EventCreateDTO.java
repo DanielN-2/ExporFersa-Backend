@@ -20,5 +20,9 @@ public record EventCreateDTO(
     OperatingDate dates, 
     
     @NotNull(message = "O campo de horário de funcionamento não pode ser nulo.") 
-    OpeningHours hours
+    OpeningHours hours,
+
+    @NotNull(message = "O campo de local é obrigatório.")
+    @Size(min = 3, max = 255, message = "O local do evento deve ser possuir de 3 a 255 caracteres.")
+    String place
 ) {}

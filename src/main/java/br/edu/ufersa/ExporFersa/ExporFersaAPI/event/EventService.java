@@ -3,6 +3,7 @@ package br.edu.ufersa.ExporFersa.ExporFersaAPI.event;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -11,6 +12,7 @@ import br.edu.ufersa.ExporFersa.ExporFersaAPI.auth.Auth;
 import br.edu.ufersa.ExporFersa.ExporFersaAPI.auth.AuthRole;
 import br.edu.ufersa.ExporFersa.ExporFersaAPI.shared.exceptions.domainExceptions.DataConflictException;
 import br.edu.ufersa.ExporFersa.ExporFersaAPI.shared.exceptions.domainExceptions.EntityNotFoundException;
+import br.edu.ufersa.ExporFersa.ExporFersaAPI.shared.exceptions.domainExceptions.ImageNotFoundException;
 import br.edu.ufersa.ExporFersa.ExporFersaAPI.shared.exceptions.domainExceptions.InvalidOperationException;
 
 
@@ -30,7 +32,8 @@ class EventService {
     }
 
     void ValidateUpdateEvent(Event oldEvent, Event newEvent) {
-        if (repository.existsByNameIgnoreCase(newEvent.getName())){
+        Event existing = repository.findByNameIgnoreCase(newEvent.getName());
+        if (existing != null && existing.getId() != newEvent.getId()){
             throw new DataConflictException("Já existe um evento com o nome " + newEvent.getName() + " cadastrado.");
         }
 
@@ -81,4 +84,28 @@ class EventService {
         }
     }
 
+    EventStatus ValidateStatus(String status) {
+        if (status == null) {
+            throw new InvalidOperationException("Status não informado.");
+        }
+
+        try {
+            return EventStatus.valueOf(status.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new InvalidOperationException("Status inválido.");
+        }
+    }
+
+    int ValidateEventImage(Event event, UUID imageId) {
+        int index = 0;
+
+       for (var image : event.getImages()) {
+            if (image.id().equals(imageId)) {
+                return index;
+            }
+            index++;
+       }
+
+        throw new ImageNotFoundException("A imagem selecionada não pertence ao evento.");
+    }
 }

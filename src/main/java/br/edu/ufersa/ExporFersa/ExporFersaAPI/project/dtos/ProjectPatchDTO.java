@@ -9,9 +9,8 @@ import java.util.List;
 public record ProjectPatchDTO(
         String projectName,
 
-        List<@NotBlank(
-                message = "O nome dos autores não pode ser vazio!"
-        ) String> authors,
+        @Size(min = 1, message = "O projeto precisa ter pelo menos um autor!")
+        List<@NotBlank(message = "O nome dos autores não pode ser vazio!") String> authors,
 
         @Pattern(
                 regexp = "^https?://.+",
@@ -29,6 +28,7 @@ public record ProjectPatchDTO(
                 max = 5000,
                 message = "A descrição não pode possuir mais de 5000 caracteres!"
         )
-        String description
+        String description,
+        ProjectCategoryDTO category
 ) {
 }
