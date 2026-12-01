@@ -12,6 +12,8 @@ interface  EventRepository extends JpaRepository<Event, Long> {
 
     List<Event> findByNameContainingIgnoreCase(String name, Sort sort);
 
+    Event findByNameIgnoreCase(String name);
+
     boolean existsByNameIgnoreCase(String name);
 
     @Query("""

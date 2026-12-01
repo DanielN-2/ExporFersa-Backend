@@ -106,4 +106,28 @@ public class Event extends AuditableEntity {
         return (id != null) && (event.id == this.id);
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setCategory(EventCategory category) {
+        this.category = category;
+    }
+
+    public void setOperatingDate(OperatingDate operatingDate) {
+        this.operatingDate = operatingDate;
+    }
+
+    public void setOpeningHours(OpeningHours openingHours) {
+        this.openingHours = openingHours;
+    }
+
+    public void setPlace(String place) {
+        this.place = place;
+    }
+
+    public void setImages(List<ImageData> images) {
+        this.images = images;
+    }
+
 }

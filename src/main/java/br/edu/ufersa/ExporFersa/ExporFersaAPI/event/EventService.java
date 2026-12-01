@@ -32,7 +32,8 @@ class EventService {
     }
 
     void ValidateUpdateEvent(Event oldEvent, Event newEvent) {
-        if (repository.existsByNameIgnoreCase(newEvent.getName())){
+        Event existing = repository.findByNameIgnoreCase(newEvent.getName());
+        if (existing.getId() != newEvent.getId()){
             throw new DataConflictException("Já existe um evento com o nome " + newEvent.getName() + " cadastrado.");
         }
 
