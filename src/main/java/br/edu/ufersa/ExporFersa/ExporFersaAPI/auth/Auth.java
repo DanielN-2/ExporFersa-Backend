@@ -48,7 +48,7 @@ public class Auth implements UserDetails {
     )
     private List<Project> projectsImIn = new ArrayList<>();
 
-    @Column
+    @Column(name = "image_url")
     private String imageURL;
 
     /**
